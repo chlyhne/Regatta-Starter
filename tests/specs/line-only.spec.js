@@ -147,10 +147,7 @@ test("Race starts the default countdown when only one mark is set", async ({ pag
 
 test("line-only map editor returns to line view and stores a manual line", async ({ page }) => {
   await seedStorage(page);
-  await page.goto("/#quick");
-  await expect(page.locator("#quick-view")).toBeVisible();
-
-  await page.click("#quick-change-lines");
+  await page.goto("/#line");
   await expect(page.locator("#line-view")).toBeVisible();
 
   await page.click("#open-simple-map");

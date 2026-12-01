@@ -69,6 +69,7 @@ export const settingsView = `
       />
     </div>
     <div class="row stack">
+      <button id="refresh-app" class="ghost" type="button">Hard refresh</button>
       <button id="close-settings">Done</button>
     </div>
   </div>

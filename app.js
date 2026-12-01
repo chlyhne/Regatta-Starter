@@ -1504,7 +1504,7 @@ initReplay({
   onStop: resumeFromReplay,
   onStatus: handleReplayStatus,
 });
-initSettingsView({ saveSettings, setView, goBack, updateStartDisplay, updateCourseUi });
+initSettingsView({ saveSettings, setView, goBack, updateStartDisplay, updateCourseUi, hardReload });
 initStarter({
   saveSettings,
   updateInputs,

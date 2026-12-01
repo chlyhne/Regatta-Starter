@@ -1,4 +1,4 @@
-const CACHE_NAME = "racetimer-v178";
+const CACHE_NAME = "racetimer-v179";
 const ASSETS = [
   "./",
   "./index.html",
@@ -32,6 +32,7 @@ const ASSETS = [
   "./core/gps-watch.js",
   "./core/velocity.js",
   "./core/kalman.js",
+  "./core/plot.js",
   "./core/venues.js",
   "./core/simple-lines.js",
   "./ui/gps-ui.js",
@@ -49,6 +50,9 @@ const ASSETS = [
   "./ui/modals.view.js",
   "./features/home/home.view.js",
   "./features/starter/setup.view.js",
+  "./features/starter/quick.view.js",
+  "./features/starter/plan.view.js",
+  "./features/starter/line.view.js",
   "./features/starter/race.view.js",
   "./features/starter/coords.view.js",
   "./features/starter/location.view.js",
@@ -129,21 +133,14 @@ self.addEventListener("fetch", (event) => {
         }
       }
 
-      const stripNoCache = (request) => {
-        const url = new URL(request.url);
-        if (!url.searchParams.has("nocache")) return null;
-        url.searchParams.delete("nocache");
-        return new Request(url.toString(), request);
-      };
-
       if (bypassCache) {
         try {
           const response = await fetch(event.request, { cache: "reload" });
           return await stripRedirect(response);
         } catch {
-          const stripped = stripNoCache(event.request);
-          if (stripped) {
-            const cachedStripped = await caches.match(stripped);
+          if (requestUrl.searchParams.has("nocache")) {
+            requestUrl.searchParams.delete("nocache");
+            const cachedStripped = await caches.match(requestUrl.href);
             if (cachedStripped) return await stripRedirect(cachedStripped);
           }
           const cached = await caches.match(event.request);

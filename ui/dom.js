@@ -341,6 +341,7 @@ const els = {
   closeLocation: document.getElementById("close-location"),
   swapLocation: document.getElementById("swap-location"),
   closeInfo: document.getElementById("close-info"),
+  refreshApp: document.getElementById("refresh-app"),
   closeSettings: document.getElementById("close-settings"),
   closeBoat: document.getElementById("close-boat"),
   boatLength: document.getElementById("boat-length"),

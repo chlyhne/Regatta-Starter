@@ -22,6 +22,7 @@ let settingsDeps = {
   goBack: null,
   updateStartDisplay: null,
   updateCourseUi: null,
+  hardReload: null,
 };
 
 function initSettingsView(deps = {}) {
@@ -277,6 +278,17 @@ function syncSettingsInputs() {
 }
 
 function bindSettingsEvents() {
+  if (els.refreshApp && settingsDeps.hardReload) {
+    els.refreshApp.addEventListener("click", async () => {
+      els.refreshApp.disabled = true;
+      try {
+        await settingsDeps.hardReload();
+      } finally {
+        els.refreshApp.disabled = false;
+      }
+    });
+  }
+
   if (els.closeSettings) {
     els.closeSettings.addEventListener("click", () => {
       if (settingsDeps.goBack) {

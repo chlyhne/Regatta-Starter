@@ -1980,7 +1980,8 @@ function initMap() {
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     {
       attribution: "Tiles &copy; Esri",
-      maxZoom: 19,
+      maxNativeZoom: 19,
+      maxZoom: Infinity,
     }
   ).addTo(state.map);
 
