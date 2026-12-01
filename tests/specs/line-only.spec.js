@@ -52,10 +52,8 @@ async function seedStorage(page) {
 
 test("line-only flow saves a line to the nearby venue", async ({ page }) => {
   await seedStorage(page);
-  await page.goto("/#quick");
-  await expect(page.locator("#quick-view")).toBeVisible();
+  await page.goto("/#line");
 
-  await page.click("#go-race");
   await expect(page.locator("#line-view")).toBeVisible();
 
   await page.click("#open-coords");
@@ -76,6 +74,9 @@ test("line-only flow saves a line to the nearby venue", async ({ page }) => {
   page.once("dialog", (dialog) => dialog.accept());
   await page.click("#line-go-race");
   await expect(page.locator("#race-view")).toBeVisible();
+  await expect(page.locator("#race-proj-direct")).toBeVisible();
+  await expect(page.locator("#race-proj-closing")).toBeVisible();
+  await expect(page.locator("#race-metric-distance")).toBeVisible();
 
   const venueState = await page.evaluate(() => {
     const raw = localStorage.getItem("racetimer-venues");
@@ -93,6 +94,55 @@ test("line-only flow saves a line to the nearby venue", async ({ page }) => {
   expect(venueState.marks).toBe(3);
   expect(venueState.lines).toBe(1);
   expect(venueState.simpleLines).toBe(1);
+});
+
+test("Race without a line shows the running countdown through zero", async ({ page }) => {
+  const start = Date.UTC(2026, 0, 3, 12);
+  await page.clock.setFixedTime(start);
+  await page.goto("/");
+  await expect(page).toHaveURL(/#home$/);
+  await page.getByRole("button", { name: "Race Starter" }).click();
+  await expect(page.locator("#line-view")).toBeVisible();
+
+  await page.locator("#line-start-mode-countdown").click();
+  await page.locator("#line-countdown-minutes").selectOption("0");
+  await page.locator("#line-countdown-seconds").selectOption("12");
+  await page.locator("#line-set-start").click();
+  await page.clock.setFixedTime(start + 2000);
+  await page.locator("#line-go-race").click();
+
+  const countdown = page.locator("#race-countdown");
+  await expect(countdown).toBeVisible();
+  await expect(countdown).toHaveText("00:10");
+  await expect(page.locator("#race-proj-direct")).toBeHidden();
+  await expect(page.locator("#race-proj-closing")).toBeHidden();
+  await expect(page.locator("#race-metric-distance")).toBeHidden();
+
+  await page.locator("#race-plus").click();
+  await expect(countdown).toHaveText("00:11");
+  await page.clock.setFixedTime(start + 13000);
+  await expect(countdown).toHaveText("00:00");
+  await expect(page.locator("body")).not.toHaveClass(/race-(success|fail)/);
+  await page.locator("#close-race").click();
+  await expect(page.locator("#line-view")).toBeVisible();
+});
+
+test("Race starts the default countdown when only one mark is set", async ({ page }) => {
+  await page.clock.setFixedTime(Date.UTC(2026, 0, 3, 12));
+  await page.goto("/#line");
+  await expect(page.locator("#line-view")).toBeVisible();
+
+  await page.locator("#open-coords").click();
+  await page.locator("#lat-a").fill("55.0");
+  await page.locator("#lon-a").fill("12.0");
+  await page.locator("#close-coords").click();
+  await page.locator("#line-go-race").click();
+
+  await expect(page.locator("#race-countdown")).toBeVisible();
+  await expect(page.locator("#race-countdown")).toHaveText("05:00");
+  await expect(page.locator("#race-proj-direct")).toBeHidden();
+  const settings = await page.evaluate(() => JSON.parse(localStorage.getItem("racetimer-settings")));
+  expect(settings.line.a).toEqual({ lat: 55, lon: 12 });
 });
 
 test("line-only map editor returns to line view and stores a manual line", async ({ page }) => {

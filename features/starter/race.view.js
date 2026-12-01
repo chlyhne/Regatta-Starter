@@ -19,7 +19,7 @@ export const raceView = `
     </div>
     <div class="race-quad race-quad-controls">
       <div class="race-controls">
-        <div class="race-stack">
+        <div class="race-stack race-metric-controls">
           <div class="race-toggle horizontal race-toggle-full" role="group" aria-label="m/s">
             <button
               id="race-metric-distance"

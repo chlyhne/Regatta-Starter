@@ -314,6 +314,7 @@ const els = {
   imuIcon: document.getElementById("imu-icon"),
   gpsStatusToggles: document.querySelectorAll('[data-sensor="gps"]'),
   imuStatusToggles: document.querySelectorAll('[data-sensor="imu"]'),
+  raceView: document.getElementById("race-view"),
   raceCountdown: document.getElementById("race-countdown"),
   raceMetricLabelDirect: document.getElementById("race-label-direct"),
   raceMetricLabelClosing: document.getElementById("race-label-closing"),

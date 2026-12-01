@@ -1,14 +1,10 @@
 import { els } from "../../ui/dom.js";
 
 function fitRaceValues() {
-  const values = [els.raceProjDirect, els.raceProjClosing].filter(Boolean);
-  if (els.raceCountdown) {
-    values.push(els.raceCountdown);
-  }
+  const values = [els.raceProjDirect, els.raceProjClosing, els.raceCountdown].filter(
+    (element) => element?.clientWidth > 0 && element.clientHeight > 0
+  );
   if (!values.length) return;
-  if (values.some((element) => element.clientWidth === 0 || element.clientHeight === 0)) {
-    return;
-  }
 
   const hasNoTime = values.some((element) => {
     const text = (element.textContent || "").trim();

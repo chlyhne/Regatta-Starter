@@ -2071,6 +2071,31 @@ button:active {
   }
 }
 
+.race-timer-only .race-quad-grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.race-timer-only .race-quad-grid::before,
+.race-timer-only .race-quad-grid::after,
+.race-timer-only .race-block,
+.race-timer-only .race-metric-controls {
+  display: none;
+}
+
+.race-timer-only .race-quad-time {
+  align-items: stretch;
+  text-align: center;
+}
+
+.race-timer-only #race-countdown {
+  justify-content: center;
+  text-align: center;
+}
+
+.race-timer-only .race-controls {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 
 @media (max-width: 540px) {
   :root {

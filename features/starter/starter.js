@@ -3432,6 +3432,8 @@ function adjustStart(seconds) {
 }
 
 function updateStartDisplay() {
+  const lineDefined = hasLine();
+  els.raceView.classList.toggle("race-timer-only", !lineDefined);
   const canAdjustStart = Boolean(state.start.startTs) && state.start.startTs > Date.now();
   setRaceTimingControlsEnabled(canAdjustStart);
 
@@ -3456,7 +3458,7 @@ function updateStartDisplay() {
   const delta = Math.max(0, rawDelta);
   const courseEnabled = Boolean(state.course?.enabled);
   const courseReady =
-    courseEnabled && (getCoursePointCount() === 0 || hasFinishLine());
+    lineDefined && courseEnabled && (getCoursePointCount() === 0 || hasFinishLine());
   if (courseReady) {
     if (rawDelta > 0) {
       state.courseTrackActive = false;
@@ -3502,6 +3504,13 @@ function updateStartDisplay() {
     }
     if (starterDeps.setGpsMode) {
       starterDeps.setGpsMode("setup");
+    }
+    if (!lineDefined) {
+      els.raceCountdown.textContent = formatTimeRemainingHMS(0);
+      document.body.classList.remove("race-success", "race-fail");
+      state.audio.lastBeepSecond = null;
+      fitRaceText();
+      return;
     }
     const outcomeText = state.start.crossedEarly ? "False\nStart" : "Good\nStart";
     if (!state.start.freeze) {
@@ -4958,15 +4967,16 @@ function bindStarterEvents() {
   if (els.lineGoRace) {
     els.lineGoRace.addEventListener("click", () => {
       unlockAudio();
-      if (!hasStartLine()) {
-        window.alert("Set the start line first.");
-        return;
+      if (hasLine()) {
+        saveCurrentLineAsSimpleLine();
+        promptSaveLineToVenue();
+      } else if (!state.start.startTs || state.start.startTs <= Date.now()) {
+        setStart();
       }
-      saveCurrentLineAsSimpleLine();
-      promptSaveLineToVenue();
       if (starterDeps.setView) {
         starterDeps.setView("race");
       }
+      updateStartDisplay();
     });
   }
 
